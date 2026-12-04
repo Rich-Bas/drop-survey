@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your 2026 at Drop · Drop Wellness</title>
+<meta name="description" content="Tell us about your year at Drop Wellness. Two minutes, ten questions.">
+<meta name="theme-color" content="#EEE8E1">
+<link rel="icon" href="https://raw.githubusercontent.com/Rich-Bas/drop-emails/main/images/mark-brand.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEE8E1; --ink:#3F3233; --black:#242424; --light:#EDEDED;
+    --soul:#CCC3BB; --brew:#A4978E; --white:#FFFFFF;
+    --ease:cubic-bezier(.22,.8,.24,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  textarea:focus-visible,input:focus-visible{outline:none}
+
+  /* Top bar */
+  .bar{position:fixed;inset:0 0 auto 0;z-index:5;padding:18px 24px 14px;background:linear-gradient(var(--bg) 75%,rgba(238,232,225,0));display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .bar img{height:28px;width:auto;display:block}
+  .count{font-size:13px;letter-spacing:.04em;color:var(--brew);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s}
+  .count.on{opacity:1}
+  .progress{position:fixed;left:0;right:0;top:0;height:3px;background:transparent;z-index:6}
+  .progress i{display:block;height:100%;width:0;background:var(--ink);transition:width .6s var(--ease)}
+
+  /* Screens */
+  .stage{position:relative;height:100%;height:100dvh}
+  .screen{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:88px 24px 120px; overflow-y:auto;
+    opacity:0;visibility:hidden;transform:translateY(28px);
+    transition:opacity .5s var(--ease),transform .6s var(--ease),visibility 0s linear .6s;
+  }
+  .screen.up{transform:translateY(-28px)}
+  .screen.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s var(--ease) .08s,transform .6s var(--ease) .08s,visibility 0s}
+  .inner{width:100%;max-width:620px}
+
+  .num{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--brew);margin-bottom:14px}
+  .num svg{width:12px;height:12px}
+  h1,h2{font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+  h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin-bottom:18px}
+  h2{font-size:clamp(22px,4.4vw,30px);line-height:1.22}
+  .help{margin-top:10px;color:var(--brew);font-size:15px}
+  .lede{font-size:17px;max-width:46ch;color:var(--ink);opacity:.85}
+
+  /* Options */
+  .opts{margin-top:28px;display:grid;gap:10px}
+  .opt{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    padding:14px 16px;border:1px solid var(--black);border-radius:6px;background:var(--white);
+    transition:background .2s,color .2s,transform .15s;
+  }
+  .opt:nth-child(3n+2){background:#F6F2EE}
+  .opt:hover{background:var(--soul)}
+  .opt:active{transform:scale(.99)}
+  .key{
+    flex:none;width:26px;height:26px;border:1px solid currentColor;border-radius:4px;
+    display:grid;place-items:center;font-size:12px;font-weight:600;opacity:.7
+  }
+  .opt .tick{margin-left:auto;opacity:0;transition:opacity .2s}
+  .opt[aria-pressed="true"]{background:var(--ink);color:var(--light);border-color:var(--ink)}
+  .opt[aria-pressed="true"] .tick{opacity:1}
+  .opt[aria-pressed="true"] .key{opacity:1}
+  .opt.flash{animation:flash .32s ease 1}
+  @keyframes flash{50%{opacity:.6}}
+  .tag{font-size:12px;opacity:.7;margin-left:6px;white-space:nowrap}
+
+  /* Scale */
+  .scale{margin-top:30px;display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+  .scale .opt{justify-content:center;padding:14px 0;font-variant-numeric:tabular-nums;font-weight:500}
+  .scale-ends{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--brew)}
+  @media (max-width:520px){
+    .scale{grid-template-columns:repeat(6,1fr)}
+    .scale .opt{padding:12px 0}
+  }
+
+  /* Text */
+  .field{margin-top:26px}
+  textarea,input[type=text],input[type=email]{
+    width:100%;font:inherit;font-size:20px;color:var(--ink);background:transparent;
+    border:0;border-bottom:1px solid var(--brew);padding:10px 0;resize:none;outline:none;
+    transition:border-color .2s;
+  }
+  textarea{min-height:52px;line-height:1.4}
+  textarea:focus,input:focus{border-bottom-color:var(--ink)}
+  ::placeholder{color:var(--brew);opacity:.8}
+  .sub-label{display:block;margin-top:24px;font-size:15px;color:var(--ink)}
+  .sub-label + .field-sm{margin-top:4px}
+  .field-sm textarea{font-size:17px}
+
+  /* Actions */
+  .actions{margin-top:30px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:6px;
+    background:var(--ink);color:var(--light);font-weight:500;transition:background .2s,opacity .2s;
+  }
+  .btn:hover{background:var(--black)}
+  .btn[disabled]{opacity:.35;cursor:default}
+  .hint{font-size:13px;color:var(--brew)}
+  .hint b{font-weight:600}
+  .err{min-height:20px;margin-top:12px;font-size:14px;color:#8a3a2e}
+
+  /* Nav */
+  .nav{position:fixed;right:20px;bottom:20px;display:flex;gap:6px;z-index:5;opacity:0;transition:opacity .4s}
+  .nav.on{opacity:1}
+  .nav button{width:42px;height:42px;border:1px solid var(--black);border-radius:6px;background:var(--white);display:grid;place-items:center}
+  .nav button:hover{background:var(--soul)}
+  .nav button[disabled]{opacity:.3;cursor:default;background:var(--white)}
+
+  /* Welcome + end */
+  .mark{width:34px;height:auto;margin-bottom:26px;display:block}
+  .welcome-logo{width:220px;height:auto;display:block;margin-bottom:40px}
+  .meta{margin-top:18px;font-size:14px;color:var(--brew)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:none}
+  .sending .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){
+    .screen,.screen.active{transition:opacity .2s}
+    .screen,.screen.up{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<header class="bar">
+  <img src="https://raw.githubusercontent.com/Rich-Bas/drop-emails/main/images/drop-logo.png" alt="Drop Wellness" id="toplogo" style="opacity:0;transition:opacity .4s">
+  <span class="count" id="count"></span>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<div class="nav" id="nav">
+  <button id="prev" aria-label="Previous question"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  <button id="next" aria-label="Next question"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2.5 7.5 7 12l4.5-4.5" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</div>
+
+<script>
+/* ---------------------------------------------------------------
+   Responses are sent to the Google Apps Script web app below,
+   which writes one row per submission to the Drop survey Sheet.
+---------------------------------------------------------------- */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxdHfY1wg-GNBidpHKM4wcSYG6PyRv1TZsRP0fmKAxjqcECJMnY_V341P3Cxv6sZBSI/exec";
+
+const CLASSES = ["Hot Yoga","Reformer","Hot Sculpt","Mat Pilates"];
+
+const QUESTIONS = [
+  { id:"favourite", type:"single", required:true,
+    title:"Which class did you love most this year?",
+    options:CLASSES },
+  { id:"favourite_why", type:"text", optional:true,
+    title:"What kept you coming back to it?",
+    help:"The instructor, the time, how it made you feel – anything goes.",
+    placeholder:"Type your answer here…" },
+  { id:"recommend", type:"scale", required:true,
+    title:"How likely are you to recommend Drop to a friend?",
+    low:"Not at all likely", high:"Extremely likely" },
+  { id:"less_likely", type:"single", required:true,
+    title:"Is there a class you’d be less likely to book again?",
+    options:["Yes","No","Unsure"] },
+  { id:"less_likely_reasons", type:"multi", optional:true,
+    showIf:a=>a.less_likely==="Yes",
+    title:"What was it about that class?",
+    help:"Choose as many as you like.",
+    options:["The time","The class format","The pace or difficulty","How the exercises were explained","The support I received","The teaching style","Other"] },
+  { id:"less_likely_detail", type:"text", optional:true,
+    showIf:a=>a.less_likely==="Yes",
+    title:"Which class was it, and what would have made it better?",
+    help:"Optional. This stays between you and the Drop team.",
+    placeholder:"Type your answer here…" },
+  { id:"room", type:"single", required:true,
+    title:"Hot room or studio – where are you happiest?",
+    options:["The hot room (38°)","The studio (21°)","Both equally"],
+    note:{ id:"room_why", label:"Tell us why (optional)" } },
+  { id:"booking_priorities", type:"multi", required:true, max:2,
+    title:"What matters most when you book a class?",
+    help:"Pick up to two.",
+    options:["The day and time","The instructor","The class type","The level or intensity","Getting a space when I’m free","Being able to come with a friend"] },
+  { id:"cover", type:"single", required:true,
+    title:"If your usual class has a different instructor, what do you usually do?",
+    options:["Keep the booking – the time works for me","Decide based on who’s covering","Move to a class with my usual instructor","Skip that visit"] },
+  { id:"add_2027", type:"text", optional:true,
+    title:"If you could add or change one class for 2027, what would it be?",
+    placeholder:"Type your answer here…" },
+  { id:"kit", type:"text", optional:true,
+    title:"New reformers and kit are on the way. Anything you’d love to try or learn?",
+    placeholder:"Type your answer here…" },
+  { id:"first_timer", type:"text", optional:true,
+    title:"What would you tell someone nervous about their first class at Drop?",
+    help:"What helped you feel comfortable, or what you wish you’d known.",
+    placeholder:"Type your answer here…" },
+  { id:"name", type:"short", optional:true, last:true,
+    title:"And finally, your name?",
+    help:"Optional – only if you’re happy for us to get in touch about your answers.",
+    placeholder:"First and last name" }
+];
+
+const answers = {};
+const stage = document.getElementById("stage");
+const bar = document.getElementById("bar");
+const count = document.getElementById("count");
+const nav = document.getElementById("nav");
+const toplogo = document.getElementById("toplogo");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const LETTERS = "ABCDEFGHIJ";
+const arrow = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M7.5 2.5 12 7l-4.5 4.5" stroke="currentColor" stroke-width="1.5"/></svg>';
+const tick = '<svg class="tick" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.6"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Build screens ---------- */
+const screens = [];
+function el(html){const d=document.createElement("div");d.innerHTML=html.trim();return d.firstChild}
+
+const welcome = el(`<section class="screen" data-kind="welcome"><div class="inner">
+  <img class="welcome-logo" src="https://raw.githubusercontent.com/Rich-Bas/drop-emails/main/images/drop-logo.png" alt="Drop Wellness">
+  <h1>Your 2026 at Drop</h1>
+  <p class="lede">Thank you for being part of Drop this year. Tell us what you loved, what you’d change, and what you’d like more of in 2027. Your answers will shape our timetable and classes.</p>
+  <div class="actions"><button class="btn" data-go>Start ${arrow}</button><span class="hint">Takes about 2 minutes</span></div>
+</div></section>`);
+stage.appendChild(welcome); screens.push({kind:"welcome",node:welcome});
+
+QUESTIONS.forEach((q)=>{
+  let body="";
+  if(q.type==="single"||q.type==="multi"){
+    body = `<div class="opts" role="group" aria-label="${esc(q.title)}">` + q.options.map((o,j)=>
+      `<button class="opt" type="button" aria-pressed="false" data-val="${esc(o)}"><span class="key">${LETTERS[j]}</span><span>${esc(o)}</span>${tick}</button>`
+    ).join("") + `</div>`;
+    if(q.note) body += `<label class="sub-label" for="f_${q.note.id}">${esc(q.note.label)}</label><div class="field-sm"><textarea id="f_${q.note.id}" rows="1" placeholder="Type here…"></textarea></div>`;
+  } else if(q.type==="scale"){
+    body = `<div class="scale opts" role="group" aria-label="${esc(q.title)}">` +
+      Array.from({length:11},(_,n)=>`<button class="opt" type="button" aria-pressed="false" data-val="${n}">${n}</button>`).join("") +
+      `</div><div class="scale-ends"><span>0 · ${esc(q.low)}</span><span>${esc(q.high)} · 10</span></div>`;
+  } else if(q.type==="text"){
+    body = `<div class="field"><textarea id="f_${q.id}" rows="1" placeholder="${esc(q.placeholder||"")}"></textarea></div>`;
+  } else if(q.type==="short"){
+    body = `<div class="field"><input type="text" id="f_${q.id}" autocomplete="name" placeholder="${esc(q.placeholder||"")}">
+      <input class="hp" type="text" id="f_website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>`;
+  }
+  const isText = q.type==="text"||q.type==="short";
+  const btnLabel = q.last ? "Submit" : "OK";
+  const hint = q.last ? "" : (isText ? `press <b>Enter ↵</b> · <b>Shift + Enter</b> for a new line` : (q.type==="multi" ? `press <b>Enter ↵</b>` : ""));
+  const node = el(`<section class="screen" data-id="${q.id}"><div class="inner">
+    <div class="num"><span class="qn"></span><svg viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.3"/></svg></div>
+    <h2>${esc(q.title)}</h2>
+    ${q.help?`<p class="help">${esc(q.help)}</p>`:""}
+    ${body}
+    <div class="actions"><button class="btn" data-go>${btnLabel} ${q.last?'<span class="spinner"></span>':arrow}</button><span class="hint">${hint}</span></div>
+    <p class="err" role="alert"></p>
+  </div></section>`);
+  stage.appendChild(node);
+  screens.push({kind:"q",q,node});
+
+  // Option behaviour
+  node.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>choose(q,node,b)));
+  if(q.note){ node.querySelector("textarea").addEventListener("input",e=>{answers[q.note.id]=e.target.value.trim()}) }
+  const t = node.querySelector(`#f_${q.id}`);
+  if(t){
+    t.addEventListener("input",()=>{ answers[q.id]=t.value.trim(); if(t.tagName==="TEXTAREA") autosize(t) });
+  }
+  node.querySelectorAll("textarea").forEach(ta=>ta.addEventListener("input",()=>autosize(ta)));
+});
+
+const end = el(`<section class="screen" data-kind="end"><div class="inner">
+  <img class="mark" src="https://raw.githubusercontent.com/Rich-Bas/drop-emails/main/images/mark-brand.png" alt="">
+  <h1>Thank you.</h1>
+  <p class="lede">Your answers have been sent to the Drop team. We read every one, and they’ll help shape your 2027 at Drop.</p>
+  <p class="meta">See you in the studio.</p>
+</div></section>`);
+stage.appendChild(end); screens.push({kind:"end",node:end});
+
+function autosize(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+
+/* ---------- Choices ---------- */
+function choose(q,node,b){
+  const val = b.dataset.val;
+  if(q.type==="multi"){
+    let cur = answers[q.id] || [];
+    if(cur.includes(val)) cur = cur.filter(v=>v!==val);
+    else {
+      if(q.max && cur.length>=q.max){ showErr(node,`Pick up to ${q.max} – tap one to swap it out.`); return; }
+      cur = [...cur,val];
+    }
+    answers[q.id]=cur; clearErr(node);
+    node.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",cur.includes(o.dataset.val)));
+  } else {
+    answers[q.id] = q.type==="scale" ? Number(val) : val;
+    node.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-pressed",o===b));
+    b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+    clearErr(node);
+    if(!q.note) setTimeout(()=>{ if(current===screens.findIndex(s=>s.node===node)) next(); },380);
+  }
+}
+function showErr(node,msg){node.querySelector(".err").textContent=msg}
+function clearErr(node){const e=node.querySelector(".err"); if(e) e.textContent=""}
+
+/* ---------- Navigation ---------- */
+let current = -1;
+function visible(i){
+  const s = screens[i]; if(!s) return false;
+  if(s.kind!=="q") return true;
+  return !s.q.showIf || s.q.showIf(answers);
+}
+function visibleQs(){ return screens.filter((s,i)=>s.kind==="q" && visible(i)) }
+
+function go(i,dir=1){
+  if(i===current) return;
+  const old = screens[current];
+  if(old){ old.node.classList.remove("active"); old.node.classList.toggle("up",dir>0); }
+  const s = screens[i];
+  s.node.classList.remove("up");
+  if(old && dir<0) { s.node.classList.add("up"); void s.node.offsetWidth; s.node.classList.remove("up"); }
+  s.node.classList.add("active");
+  current = i;
+
+  const qs = visibleQs();
+  const isQ = s.kind==="q";
+  const pos = isQ ? qs.indexOf(s)+1 : 0;
+  if(isQ){ s.node.querySelector(".qn").textContent = `${pos} of ${qs.length}` }
+  count.textContent = isQ ? `${pos} / ${qs.length}` : "";
+  count.classList.toggle("on",isQ);
+  nav.classList.toggle("on",isQ);
+  toplogo.style.opacity = isQ ? 1 : 0;
+  bar.style.width = s.kind==="end" ? "100%" : (isQ ? ((pos-1)/qs.length*100)+"%" : "0%");
+  prevBtn.disabled = !isQ;
+  nextBtn.disabled = !isQ || !!s.q.last;
+
+  setTimeout(()=>{
+    const f = s.node.querySelector("textarea,input[type=text]:not(.hp)");
+    if(f && window.matchMedia("(pointer:fine)").matches) f.focus({preventScroll:true});
+    else { const g=s.node.querySelector("[data-go]"); if(g && s.kind!=="q") g.focus({preventScroll:true}); }
+  },450);
+}
+
+function valid(s){
+  if(s.kind!=="q") return true;
+  const q=s.q, a=answers[q.id];
+  if(q.required){
+    if(q.type==="multi" ? !(a&&a.length) : (a===undefined||a==="")){
+      showErr(s.node, q.type==="multi" ? "Please pick at least one." : "Please choose an answer to continue.");
+      return false;
+    }
+  }
+  return true;
+}
+
+function next(){
+  const s = screens[current];
+  if(!valid(s)) return;
+  if(s.kind==="q" && s.q.last){ submit(s); return; }
+  let i=current+1; while(i<screens.length && !visible(i)) i++;
+  if(screens[i] && screens[i].kind!=="end") go(i,1);
+}
+function prev(){
+  let i=current-1; while(i>=0 && !visible(i)) i--;
+  if(i>=0) go(i,-1);
+}
+
+/* ---------- Submit ---------- */
+let sending=false;
+async function submit(s){
+  if(sending) return;
+  if(document.getElementById("f_website").value) { go(screens.length-1,1); return; }
+  sending=true;
+  const btn = s.node.querySelector("[data-go]");
+  btn.disabled=true; btn.classList.add("sending");
+  clearErr(s.node);
+
+  const payload = { submitted_at:new Date().toISOString() };
+  QUESTIONS.forEach(q=>{
+    const show = !q.showIf || q.showIf(answers);
+    let v = show ? answers[q.id] : "";
+    payload[q.id] = Array.isArray(v) ? v.join(", ") : (v ?? "");
+    if(q.note) payload[q.note.id] = answers[q.note.id] || "";
+  });
+
+  try{
+    if(!ENDPOINT) throw new Error("No endpoint set");
+    await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    go(screens.length-1,1);
+  }catch(e){
+    showErr(s.node,"Something went wrong sending your answers. Please check your connection and try again.");
+    btn.disabled=false; btn.classList.remove("sending"); sending=false;
+  }
+}
+
+/* ---------- Wiring ---------- */
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{ if(current===0) go(1,1); else next(); }));
+prevBtn.addEventListener("click",prev);
+nextBtn.addEventListener("click",next);
+
+document.addEventListener("keydown",e=>{
+  const s = screens[current]; if(!s) return;
+  const tag = (e.target.tagName||"").toLowerCase();
+  const typing = tag==="textarea"||tag==="input";
+  if(e.key==="Enter" && !e.shiftKey){
+    if(tag==="button" && !typing) return; // let the focused button handle it
+    e.preventDefault();
+    if(s.kind==="welcome") go(1,1); else if(s.kind==="q") next();
+    return;
+  }
+  if(typing || e.metaKey || e.ctrlKey || e.altKey || s.kind!=="q") return;
+  const opts = [...s.node.querySelectorAll(".opt")];
+  if(!opts.length) return;
+  let idx=-1;
+  if(s.q.type==="scale" && /^[0-9]$/.test(e.key)) idx=Number(e.key);
+  else { const L=e.key.toUpperCase(); if(L.length===1) idx=LETTERS.indexOf(L); }
+  if(idx>=0 && opts[idx]){ e.preventDefault(); opts[idx].click(); }
+});
+
+go(0,1);
+</script>
+</body>
+</html>
